@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti en Navidad</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  min-height:100vh;
+  color:white;
+  font-family:'Segoe UI',system-ui,sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  overflow:hidden;
+  position:relative;
+  transition:background 1.5s;
+}
+
+body.noche{background:linear-gradient(to bottom,#0a0e27,#1a1a4a,#0d1b2a)}
+body.dia{background:linear-gradient(to bottom,#87CEEB,#E0F7FA,#B2EBF2);color:#1a1a2e}
+
+.sol{
+  position:fixed;top:30px;right:30px;width:80px;height:80px;
+  background:radial-gradient(circle,#FFD700 30%,#FFA500 70%);
+  border-radius:50%;box-shadow:0 0 40px #FFD700,0 0 80px #FFA500;
+  opacity:0;transition:opacity 1.5s;z-index:5;
+}
+body.dia .sol{opacity:1;animation:brillar 4s infinite alternate}
+@keyframes brillar{to{box-shadow:0 0 50px #FFD700,0 0 100px #FFA500}}
+
+.luna{
+  position:fixed;top:35px;left:35px;width:65px;height:65px;
+  border-radius:50%;background:#f5f3d7;
+  box-shadow:0 0 25px rgba(255,255,220,.7),0 0 65px rgba(255,255,220,.35);
+  opacity:0;transition:opacity 1.5s;z-index:5;
+}
+.luna::after{
+  content:"";position:absolute;top:-8px;left:18px;
+  width:60px;height:60px;border-radius:50%;background:#111638;
+}
+body.noche .luna{opacity:1;animation:brilloLuna 4s infinite alternate}
+@keyframes brilloLuna{to{filter:brightness(1.2)}}
+
+.estrella{
+  position:fixed;background:white;border-radius:50%;
+  animation:titilar 2s infinite alternate;z-index:1;pointer-events:none;
+}
+@keyframes titilar{from{opacity:.3}to{opacity:1}}
+
+.estrella-fugaz{
+  position:fixed;width:120px;height:2px;
+  background:linear-gradient(90deg,transparent,white,transparent);
+  border-radius:50%;box-shadow:0 0 8px white;
+  transform:rotate(-35deg);z-index:4;pointer-events:none;
+  animation:fugaz .75s linear forwards;
+}
+@keyframes fugaz{
+  0%{opacity:0;transform:translate(0,0) rotate(-35deg)}
+  10%{opacity:1}
+  100%{opacity:0;transform:translate(-300px,200px) rotate(-35deg)}
+}
+
+/* CONTADOR */
+
+#contador-container{
+  transition:opacity 1s;
+  z-index:10;position:relative;
+}
+
+h1{font-size:2.2rem;margin-bottom:.5rem;text-shadow:0 0 20px rgba(255,255,255,.3)}
+body.dia h1{color:#1a1a2e;text-shadow:none}
+
+.mensaje{font-size:1.2rem;opacity:.9;margin-bottom:2rem}
+
+.contador{
+  display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;
+}
+
+.caja{
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:16px;padding:1.2rem 1.5rem;min-width:100px;
+}
+
+body.dia .caja{
+  background:rgba(255,255,255,.5);
+  border:1px solid rgba(0,0,0,.1);color:#1a1a2e;
+}
+
+.caja span{display:block;font-size:2.8rem;font-weight:700;line-height:1}
+.caja small{font-size:.85rem;opacity:.8;text-transform:uppercase;letter-spacing:1px}
+
+/* BOTÓN ENTRAR */
+
+#btnEntrar{
+  display:none;
+  margin:30px auto 0;
+  padding:14px 42px;
+  border:1px solid rgba(255,255,255,.65);
+  border-radius:5px;
+  color:white;
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(12px);
+  font-size:1.05rem;
+  letter-spacing:3px;
+  cursor:pointer;
+  transition:.3s;
+  animation:aparecer 1.2s ease,latidoEntrar 2s infinite 1.2s;
+  box-shadow:0 0 25px rgba(255,255,255,.12);
+}
+
+#btnEntrar:hover{
+  background:rgba(255,255,255,.28);
+  box-shadow:0 0 35px rgba(255,255,255,.4);
+  transform:scale(1.06);
+}
+
+#btnEntrar.visible{display:block}
+
+@keyframes latidoEntrar{
+  0%,100%{box-shadow:0 0 15px rgba(255,255,255,.1)}
+  50%{box-shadow:0 0 30px rgba(255,255,255,.35)}
+}
+
+/* FUEGOS DEL CONTADOR */
+
+#fuegosFondo{
+  position:fixed;inset:0;
+  z-index:3;pointer-events:none;
+  overflow:hidden;display:none;
+}
+
+#fuegosFondo.visible{display:block}
+
+.cohete{
+  position:absolute;
+  width:4px;height:12px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 8px white,0 0 15px #fff;
+  pointer-events:none;
+}
+
+.cohete::after{
+  content:"";
+  position:absolute;
+  width:3px;height:16px;
+  left:0;top:8px;
+  background:linear-gradient(to bottom,rgba(255,220,100,.9),transparent);
+}
+
+.destello-cohete{
+  position:absolute;
+  width:4px;height:4px;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 0 12px white;
+}
+
+/* SORPRESA */
+
+#sorpresa{
+  display:none;flex-direction:column;align-items:center;
+  justify-content:center;padding:2rem;max-width:600px;
+  animation:aparecer 1.5s ease;z-index:30;position:relative;
+}
+#sorpresa.visible{display:flex}
+.corazon{font-size:4rem;margin-bottom:1rem;animation:latido 1.2s infinite}
+.titulo-sorpresa{font-size:2.4rem;margin-bottom:1rem;text-shadow:0 0 25px rgba(255,150,180,.6)}
+.texto-sorpresa{font-size:1.3rem;line-height:1.6;opacity:.95;margin-bottom:1.5rem}
+.firma{font-size:1.1rem;opacity:.8;font-style:italic}
+
+/* SECUENCIA */
+
+#secuencia{
+  position:fixed;inset:0;background:black;
+  display:none;flex-direction:column;
+  align-items:center;justify-content:center;
+  z-index:100;overflow:hidden;cursor:pointer;
+}
+#secuencia.activa{display:flex}
+
+#textoFeliz{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:90%;max-width:700px;color:white;
+  text-align:center;opacity:0;transition:opacity 1.5s;
+  z-index:110;pointer-events:none;
+}
+#textoFeliz.visible{opacity:1}
+#textoFeliz h2{
+  font-size:2.6rem;margin-bottom:1.5rem;
+  text-shadow:0 0 30px #ff6b9d,0 0 60px #ff6b9d;
+}
+#textoFeliz p{font-size:1.2rem;line-height:1.7;opacity:.95}
+
+/* VIDEO */
+
+#videoFinal{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:none;z-index:120;
+  background:black;pointer-events:none;
+}
+#videoFinal.visible{display:block}
+
+/* SALTAR */
+
+#continuarCarta{
+  display:none;position:absolute;right:28px;bottom:28px;z-index:250;
+}
+#continuarCarta.visible{display:block}
+#continuarCarta button{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 18px;border:1px solid rgba(255,255,255,.75);
+  border-radius:3px;background:rgba(20,20,20,.78);
+  color:white;font-size:15px;cursor:pointer;backdrop-filter:blur(5px);
+}
+#continuarCarta button:hover{background:rgba(55,55,55,.95)}
+
+/* CARTA */
+
+#cartaFinal{
+  display:none;position:fixed;inset:0;z-index:300;
+  background:#000;color:#f3eee8;
+  align-items:center;justify-content:center;padding:30px;
+  opacity:0;transition:opacity 1.2s;
+  cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+#cartaFinal.visible{display:flex;opacity:1}
+
+.contenido-carta{
+  width:100%;max-width:850px;text-align:center;
+  font-family:Georgia,'Times New Roman',serif;padding:25px;
+}
+
+#textoCarta{
+  color:#eee7e2;font-size:clamp(1.2rem,2.7vw,1.65rem);
+  line-height:1.9;white-space:pre-wrap;overflow-wrap:break-word;
+  text-align:center;min-height:80px;
+  text-shadow:0 0 15px rgba(255,255,255,.08);
+  transition:opacity .5s;
+}
+
+.cursor-carta{
+  display:inline-block;width:2px;height:1.1em;
+  margin-left:4px;vertical-align:-2px;
+  background:#e5c6b8;animation:parpadeoCursor .8s steps(1) infinite;
+}
+@keyframes parpadeoCursor{50%{opacity:0}}
+
+/* DEDICATORIA */
+
+#firmaCarta{
+  margin-top:35px;color:#e5c6b8;
+  font-size:clamp(1.2rem,3vw,1.8rem);
+  line-height:1.8;font-style:italic;opacity:0;transition:opacity 2s;
+}
+#firmaCarta.visible{opacity:1}
+
+/* FUEGOS FINALES */
+
+#fuegosFinales{
+  position:fixed;inset:0;pointer-events:none;
+  z-index:500;overflow:hidden;display:none;
+}
+#fuegosFinales.visible{display:block}
+
+.particula-final{
+  position:absolute;width:4px;height:4px;border-radius:50%;
+  pointer-events:none;box-shadow:0 0 8px currentColor,0 0 15px currentColor;
+  animation:explosionFinal var(--duracion) ease-out forwards;
+}
+@keyframes explosionFinal{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  80%{opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}
+}
+
+.destello-final{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:white;box-shadow:0 0 8px white,0 0 20px white;
+  animation:destello 1.5s ease-out forwards;
+}
+@keyframes destello{
+  0%{opacity:1;transform:scale(.5)}
+  100%{opacity:0;transform:scale(5)}
+}
+
+/* DÍA / NOCHE */
+
+.btn-modo{
+  position:fixed;bottom:25px;right:25px;
+  background:rgba(255,255,255,.15);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.3);color:white;
+  padding:12px 18px;border-radius:50px;font-size:.95rem;
+  cursor:pointer;z-index:50;display:flex;align-items:center;gap:8px;
+}
+body.dia .btn-modo{
+  background:rgba(0,0,0,.15);
+  border:1px solid rgba(0,0,0,.2);color:#1a1a2e;
+}
+
+/* CONSOLA MINIMALISTA */
+
+.btn-consola{
+  position:fixed;left:25px;bottom:25px;z-index:80;
+  display:flex;align-items:center;gap:9px;
+  padding:12px 17px;border:1px solid rgba(95,255,170,.45);
+  border-radius:10px;background:rgba(5,15,18,.78);
+  color:#9cffc7;font:600 .9rem Consolas,monospace;
+  cursor:pointer;backdrop-filter:blur(12px);
+}
+
+#consola{
+  position:fixed;left:25px;bottom:82px;z-index:700;
+  width:min(390px,calc(100vw - 30px));
+  display:none;padding:12px;
+  border:1px solid rgba(105,255,170,.4);
+  border-radius:10px;background:rgba(3,9,12,.96);
+  box-shadow:0 18px 60px rgba(0,0,0,.55);
+  backdrop-filter:blur(18px);
+}
+#consola.abierta{display:block;animation:aparecer .2s ease}
+
+.consola-form{display:flex;align-items:center;gap:8px}
+
+#entradaConsola{
+  flex:1;min-width:0;padding:12px;
+  border:1px solid rgba(105,255,170,.3);
+  border-radius:5px;outline:none;
+  background:rgba(255,255,255,.04);
+  color:#eafff1;font: .9rem Consolas,monospace;
+}
+#entradaConsola::placeholder{color:#60796b}
+
+#enviarConsola{
+  padding:12px 16px;border:0;border-radius:5px;
+  background:#164d36;color:#aaffcb;
+  font:600 .85rem Consolas,monospace;cursor:pointer;
+}
+#enviarConsola:hover{background:#21734d}
+
+/* ANIMACIONES */
+
+@keyframes aparecer{
+  from{opacity:0;transform:scale(.9)}
+  to{opacity:1;transform:scale(1)}
+}
+@keyframes latido{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+}
+
+/* RESPONSIVE */
+
+@media(max-width:600px){
+  h1{font-size:1.8rem}
+  .mensaje{font-size:1rem}
+  .contador{gap:.6rem;padding:0 10px}
+  .caja{min-width:75px;padding:.9rem .7rem}
+  .caja span{font-size:2rem}
+  .caja small{font-size:.7rem}
+  .sol{width:55px;height:55px;top:20px;right:20px}
+  .luna{width:48px;height:48px;top:22px;left:20px}
+  .luna::after{width:45px;height:45px;left:14px;top:-6px}
+  .titulo-sorpresa{font-size:1.9rem}
+  .texto-sorpresa{font-size:1.05rem}
+  #textoFeliz h2{font-size:2rem}
+  #textoFeliz p{font-size:1rem}
+  .btn-modo{bottom:15px;right:15px}
+  .btn-consola{left:15px;bottom:15px;padding:11px 13px}
+  #consola{left:15px;bottom:70px}
+  #continuarCarta{right:15px;bottom:18px}
+  #cartaFinal{padding:20px}
+  .contenido-carta{padding:15px 0}
+  #textoCarta{font-size:1.15rem;line-height:1.8}
+  #btnEntrar{margin-top:22px}
+}
+</style>
+</head>
+
+<body class="noche">
+
+<div class="sol"></div>
+<div class="luna"></div>
+
+<!-- FUEGOS DEL CONTADOR -->
+<div id="fuegosFondo"></div>
+
+<!-- CONTADOR -->
+<div id="contador-container">
+  <h1>Para ti</h1>
+  <p class="mensaje">Faltan para nuestra Navidad</p>
+
+  <div class="contador">
+    <div class="caja">
+      <span id="dias">000</span>
+      <small>Días</small>
+    </div>
+    <div class="caja">
+      <span id="horas">00</span>
+      <small>Horas</small>
+    </div>
+    <div class="caja">
+      <span id="minutos">00</span>
+      <small>Minutos</small>
+    </div>
+    <div class="caja">
+      <span id="segundos">00</span>
+      <small>Segundos</small>
+    </div>
+  </div>
+
+  <!-- ENTRAR APARECE AL LLEGAR A CERO -->
+  <button id="btnEntrar" onclick="entrarNavidad()">
+    ENTRAR
+  </button>
+</div>
+
+<!-- SORPRESA -->
+<div id="sorpresa">
+  <div class="corazon">❤️</div>
+  <h2 class="titulo-sorpresa">Feliz Navidad, mi amor</h2>
+  <p class="texto-sorpresa">
+    Llegó el momento que tanto esperábamos.<br>
+    Gracias por estar a mi lado y por hacer que cada día sea especial.<br>
+    Esta Navidad, y todas las que vengan, quiero pasarlas contigo.
+  </p>
+  <p class="firma">Con todo mi cariño</p>
+</div>
+
+<!-- SECUENCIA -->
+<div id="secuencia">
+
+  <div id="textoFeliz">
+    <h2>Feliz Navidad, mi amor</h2>
+    <p>
+      Llegó el momento que tanto esperábamos.<br><br>
+      Gracias por estar a mi lado y por hacer que cada día sea especial.<br><br>
+      Esta Navidad, y todas las que vengan, quiero pasarlas contigo.
+    </p>
+  </div>
+
+  <video id="videoFinal" playsinline muted preload="auto">
+    <source src="video.mp4" type="video/mp4">
+  </video>
+
+  <audio id="audioFinal" preload="auto" loop>
+    <source src="audio.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="continuarCarta">
+    <button type="button" onclick="mostrarCarta(event)">
+      Saltar <span>❯</span>
+    </button>
+  </div>
+
+  <!-- CARTA -->
+  <div id="cartaFinal">
+    <div class="contenido-carta">
+      <div id="textoCarta"></div>
+      <span class="cursor-carta" id="cursorCarta"></span>
+      <div id="firmaCarta"></div>
+    </div>
+  </div>
+
+  <!-- FUEGOS FINALES -->
+  <div id="fuegosFinales"></div>
+
+</div>
+
+<!-- BOTÓN DÍA / NOCHE -->
+<button class="btn-modo" id="btnModo" onclick="cambiarModo()">
+  <span id="iconoModo">🌙</span>
+  <span id="textoModo">Noche</span>
+</button>
+
+<!-- BOTÓN CONSOLA -->
+<button class="btn-consola" id="btnConsola" onclick="alternarConsola()">
+  ⌘ Consola
+</button>
+
+<!-- CONSOLA: SOLAMENTE ESCRIBIR Y ENVIAR -->
+<div id="consola">
+  <form class="consola-form" id="formConsola">
+    <input
+      id="entradaConsola"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Escribir comando..."
+      aria-label="Comando"
+    >
+    <button type="submit" id="enviarConsola">Enviar</button>
+  </form>
+</div>
+
+<script>
+
+/* =================================
+   CONFIGURACIÓN
+================================= */
+
+const navidad = new Date("2026-12-24T00:00:00").getTime();
+const INICIO_BUCLE_VIDEO = 9;
+
+/* ELEMENTOS */
+
+const contadorContainer = document.getElementById("contador-container");
+const sorpresa = document.getElementById("sorpresa");
+const secuencia = document.getElementById("secuencia");
+const textoFeliz = document.getElementById("textoFeliz");
+
+const videoFinal = document.getElementById("videoFinal");
+const audioFinal = document.getElementById("audioFinal");
+
+const carta = document.getElementById("cartaFinal");
+const textoCarta = document.getElementById("textoCarta");
+const cursorCarta = document.getElementById("cursorCarta");
+const firmaCarta = document.getElementById("firmaCarta");
+
+const fuegosFinales = document.getElementById("fuegosFinales");
+const fuegosFondo = document.getElementById("fuegosFondo");
+
+const body = document.body;
+const iconoModo = document.getElementById("iconoModo");
+const textoModo = document.getElementById("textoModo");
+
+/* VARIABLES */
+
+let modoManual = false;
+let modoActual = "noche";
+
+let esperandoClic = false;
+let videoIniciado = false;
+let primeraReproduccionTerminada = false;
+
+let indiceParrafo = 0;
+let escribiendo = false;
+let completarEscritura = false;
+let temporizadorEscritura = null;
+
+let audioContext = null;
+
+let fuegosActivos = false;
+let dedicatoriaIniciada = false;
+let esperandoFuegos = false;
+
+let simulacionActiva = false;
+let secuenciaYaIniciada = false;
+let cuentaFinalizada = false;
+let fuegosFondoActivos = false;
+
+/* MENSAJES DE LA CARTA */
+
+const parrafos = [
+  "Mi amor",
+
+  "Si pudiera pedirle algo a esta Navidad, no sería un regalo, ni un deseo imposible. Pediría que la distancia se hiciera pequeña por un instante, solo para poder mirarte a los ojos y decirte cuánto significas para mí.",
+
+  "A veces me gustaría que el cielo tuviera un camino secreto, uno que cruzara todas las ciudades y todos los kilómetros, para llegar hasta donde estás y abrazarte sin tener que despedirme después.",
+
+  "Aunque hoy nos separen tantos kilómetros, hay algo que siempre consigue encontrarte: mis pensamientos, mis pequeños recuerdos y este cariño que viaja hasta ti incluso cuando no puedo hacerlo yo.",
+
+  "Quizás no podamos compartir cada amanecer ni ver juntos todas las estrellas, pero cuando miro el mismo cielo que tú, me gusta imaginar que, por un momento, estamos bajo el mismo abrazo del universo.",
+
+  "No sé cuántas noches más tendremos que esperar, pero sí sé algo: la distancia mide kilómetros, no lo que una persona puede llegar a significar.",
+
+  "Y cuando por fin llegue el día de encontrarnos, quiero que todos estos kilómetros se conviertan en un abrazo que no tenga prisa por terminar.",
+
+  "Hasta que pueda abrazarte de verdad, te mando todos los abrazos que me guarda el corazón."
+];
+
+const dedicatoria =
+  "Con mucho amor,\npara mi novia Emi.\nTe re amo.\nTen linda Navidad ❤️";
+
+
+/* =================================
+   CONSOLA
+================================= */
+
+function alternarConsola(forzar){
+
+  const panel = document.getElementById("consola");
+
+  const abrir = typeof forzar === "boolean"
+    ? forzar
+    : !panel.classList.contains("abierta");
+
+  panel.classList.toggle("abierta", abrir);
+
+  if(abrir){
+    setTimeout(()=>{
+      document.getElementById("entradaConsola").focus();
+    },80);
+  }
+}
+
+document.getElementById("formConsola").addEventListener("submit",function(e){
+
+  e.preventDefault();
+
+  const entrada = document.getElementById("entradaConsola");
+  const comando = entrada.value.trim().toLowerCase();
+
+  if(!comando)return;
+
+  entrada.value="";
+
+  if(comando==="/re"){
+
+    ejecutarReinicio();
+
+  }
+
+});
+
+
+/* =================================
+   SIMULACIÓN DE 3 SEGUNDOS
+================================= */
+
+function ejecutarReinicio(){
+
+  if(simulacionActiva || secuenciaYaIniciada || cuentaFinalizada){
+    return;
+  }
+
+  simulacionActiva=true;
+
+  contadorContainer.style.display="block";
+  contadorContainer.style.opacity="1";
+
+  sorpresa.classList.remove("visible");
+
+  document.getElementById("btnConsola").style.display="none";
+  document.querySelector(".btn-modo").style.display="none";
+
+  const unidades=["dias","horas","minutos","segundos"];
+
+  let inicio=performance.now();
+  const duracion=3000;
+
+  function animarCuenta(ahora){
+
+    const progreso=Math.min((ahora-inicio)/duracion,1);
+
+    const restante=Math.max(0,Math.ceil((1-progreso)*3));
+
+    unidades.forEach(id=>{
+      document.getElementById(id).textContent="000";
+    });
+
+    document.getElementById("segundos").textContent=
+      String(restante).padStart(2,"0");
+
+    if(progreso<1){
+
+      requestAnimationFrame(animarCuenta);
+
+    }else{
+
+      unidades.forEach(id=>{
+        document.getElementById(id).textContent="000";
+      });
+
+      simulacionActiva=false;
+
+      finalizarCuentaRegresiva();
+
+    }
+  }
+
+  alternarConsola(false);
+
+  requestAnimationFrame(animarCuenta);
+}
+
+
+/* =================================
+   FINAL DE LA CUENTA REGRESIVA
+================================= */
+
+function finalizarCuentaRegresiva(){
+
+  if(cuentaFinalizada)return;
+
+  cuentaFinalizada=true;
+
+  simulacionActiva=false;
+
+  contadorContainer.style.display="block";
+  contadorContainer.style.opacity="1";
+
+  document.getElementById("dias").textContent="000";
+  document.getElementById("horas").textContent="00";
+  document.getElementById("minutos").textContent="00";
+  document.getElementById("segundos").textContent="00";
+
+  /* Aparece el botón */
+
+  document.getElementById("btnEntrar").classList.add("visible");
+
+  /* Comienza el espectáculo */
+
+  iniciarFuegosFondo();
+
+}
+
+
+/* =================================
+   ENTRAR A LA NAVIDAD
+================================= */
+
+function entrarNavidad(){
+
+  if(secuenciaYaIniciada)return;
+
+  secuenciaYaIniciada=true;
+
+  /* Detener los fuegos del contador */
+
+  fuegosFondoActivos=false;
+  fuegosFondo.classList.remove("visible");
+
+  fuegosFondo.innerHTML="";
+
+  /* Ocultar elementos del contador */
+
+  contadorContainer.style.display="none";
+
+  document.getElementById("btnConsola").style.display="none";
+  document.querySelector(".btn-modo").style.display="none";
+
+  document.querySelectorAll(".estrella").forEach(e=>e.remove());
+
+  document.querySelector(".sol").style.display="none";
+  document.querySelector(".luna").style.display="none";
+
+  alternarConsola(false);
+
+  iniciarSecuenciaEspecial();
+
+}
+
+
+/* =================================
+   SECUENCIA ESPECIAL
+================================= */
+
+function iniciarSecuenciaEspecial(){
+
+  secuencia.classList.add("activa");
+
+  setTimeout(()=>{
+
+    textoFeliz.classList.add("visible");
+
+    esperandoClic=true;
+
+  },400);
+
+  window.intervaloFuegos=setInterval(()=>{
+    lanzarFuegoEspecial();
+  },500);
+
+}
+
+
+/* =================================
+   PASAR AL VIDEO
+================================= */
+
+secuencia.addEventListener("click",pasarAlVideo);
+
+function pasarAlVideo(){
+
+  if(!esperandoClic || videoIniciado)return;
+
+  esperandoClic=false;
+  videoIniciado=true;
+
+  clearInterval(window.intervaloFuegos);
+
+  textoFeliz.style.opacity="0";
+
+  setTimeout(()=>{
+
+    textoFeliz.style.display="none";
+
+    videoFinal.classList.add("visible");
+
+    videoFinal.pause();
+    videoFinal.currentTime=0;
+    videoFinal.muted=true;
+
+    audioFinal.pause();
+    audioFinal.currentTime=0;
+    audioFinal.loop=true;
+    audioFinal.volume=1;
+
+    videoFinal.play().catch(error=>{
+      console.error("Error al reproducir video:",error);
+    });
+
+    audioFinal.play().catch(error=>{
+      console.error("Error al reproducir audio:",error);
+    });
+
+  },1500);
+
+}
+
+
+/* =================================
+   REPETIR VIDEO DESDE EL SEGUNDO 9
+================================= */
+
+videoFinal.addEventListener("ended",function(){
+
+  if(!primeraReproduccionTerminada){
+
+    primeraReproduccionTerminada=true;
+
+    document.getElementById("continuarCarta").classList.add("visible");
+
+  }
+
+  videoFinal.currentTime=INICIO_BUCLE_VIDEO;
+
+  videoFinal.play().catch(error=>{
+    console.error(error);
+  });
+
+});
+
+
+/* =================================
+   ABRIR CARTA
+================================= */
+
+async function mostrarCarta(event){
+
+  if(event)event.stopPropagation();
+
+  document.getElementById("continuarCarta").classList.remove("visible");
+
+  videoFinal.pause();
+  videoFinal.classList.remove("visible");
+
+  indiceParrafo=0;
+  escribiendo=false;
+  completarEscritura=false;
+
+  dedicatoriaIniciada=false;
+  esperandoFuegos=false;
+
+  textoCarta.textContent="";
+
+  firmaCarta.textContent="";
+  firmaCarta.classList.remove("visible");
+
+  cursorCarta.style.display="inline-block";
+
+  carta.classList.add("visible");
+
+  await esperar(1200);
+
+  escribirParrafo();
+
+}
+
+function esperar(ms){
+  return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+
+/* =================================
+   ESCRIBIR TEXTO
+================================= */
+
+function escribirTexto(contenido,velocidad,alTerminar){
+
+  clearTimeout(temporizadorEscritura);
+
+  escribiendo=true;
+  completarEscritura=false;
+
+  textoCarta.textContent="";
+
+  cursorCarta.style.display="inline-block";
+
+  let posicion=0;
+
+  function escribirLetra(){
+
+    if(completarEscritura)return;
+
+    if(posicion<contenido.length){
+
+      textoCarta.textContent+=contenido.charAt(posicion);
+
+      posicion++;
+
+      temporizadorEscritura=setTimeout(escribirLetra,velocidad);
+
+    }else{
+
+      escribiendo=false;
+
+      cursorCarta.style.display="none";
+
+      if(alTerminar)alTerminar();
+
+    }
+
+  }
+
+  escribirLetra();
+
+}
+
+
+/* =================================
+   MOSTRAR CADA PÁRRAFO
+================================= */
+
+function escribirParrafo(){
+
+  if(indiceParrafo>=parrafos.length){
+    mostrarDedicatoria();
+    return;
+  }
+
+  escribirTexto(parrafos[indiceParrafo],38,null);
+
+}
+
+
+/* =================================
+   TOCAR PARA CONTINUAR
+================================= */
+
+carta.addEventListener("click",avanzarParrafo);
+
+function avanzarParrafo(){
+
+  if(!carta.classList.contains("visible"))return;
+
+  if(fuegosActivos || dedicatoriaIniciada || esperandoFuegos)return;
+
+  if(escribiendo){
+
+    clearTimeout(temporizadorEscritura);
+
+    completarEscritura=true;
+
+    textoCarta.textContent=
+      parrafos[indiceParrafo] || textoCarta.textContent;
+
+    escribiendo=false;
+
+    cursorCarta.style.display="none";
+
+    return;
+
+  }
+
+  indiceParrafo++;
+
+  escribirParrafo();
+
+}
+
+
+/* =================================
+   DEDICATORIA FINAL
+================================= */
+
+function mostrarDedicatoria(){
+
+  if(dedicatoriaIniciada)return;
+
+  dedicatoriaIniciada=true;
+
+  textoCarta.textContent="";
+
+  cursorCarta.style.display="none";
+
+  firmaCarta.textContent="";
+
+  escribirTexto(dedicatoria,65,()=>{
+
+    firmaCarta.classList.add("visible");
+
+    esperandoFuegos=true;
+
+    setTimeout(()=>{
+
+      esperandoFuegos=false;
+
+      iniciarFuegosFinales();
+
+    },2500);
+
+  });
+
+}
+
+
+/* =================================
+   SISTEMA DE AUDIO
+================================= */
+
+function iniciarAudioFuegos(){
+
+  try{
+
+    const AudioCtx=window.AudioContext || window.webkitAudioContext;
+
+    if(!AudioCtx)return;
+
+    if(!audioContext){
+      audioContext=new AudioCtx();
+    }
+
+    if(audioContext.state==="suspended"){
+      audioContext.resume();
+    }
+
+  }catch(error){
+    console.log("Audio no disponible:",error);
+  }
+
+}
+
+
+/* =================================
+   SILBIDO DEL PETARDO
+================================= */
+
+function sonidoChiflido(){
+
+  if(!audioContext)return;
+
+  const ahora=audioContext.currentTime;
+
+  const duracion=.8;
+
+  const oscilador=audioContext.createOscillator();
+  const volumen=audioContext.createGain();
+
+  oscilador.type="sine";
+
+  /* Silbido que sube de tono */
+
+  oscilador.frequency.setValueAtTime(500,ahora);
+
+  oscilador.frequency.exponentialRampToValueAtTime(
+    1800,ahora+.45
+  );
+
+  oscilador.frequency.exponentialRampToValueAtTime(
+    1100,ahora+duracion
+  );
+
+  volumen.gain.setValueAtTime(.0001,ahora);
+
+  volumen.gain.exponentialRampToValueAtTime(
+    .16,ahora+.12
+  );
+
+  volumen.gain.exponentialRampToValueAtTime(
+    .0001,ahora+duracion
+  );
+
+  oscilador.connect(volumen);
+  volumen.connect(audioContext.destination);
+
+  oscilador.start(ahora);
+  oscilador.stop(ahora+duracion);
+
+}
+
+
+/* =================================
+   SONIDO DE EXPLOSIÓN
+================================= */
+
+function sonidoExplosion(){
+
+  if(!audioContext)return;
+
+  const ahora=audioContext.currentTime;
+
+  const duracion=1.1;
+
+  const cantidad=Math.floor(audioContext.sampleRate*duracion);
+
+  const buffer=audioContext.createBuffer(
+    1,cantidad,audioContext.sampleRate
+  );
+
+  const datos=buffer.getChannelData(0);
+
+  for(let i=0;i<cantidad;i++){
+
+    const envolvente=Math.pow(1-i/cantidad,2.3);
+
+    datos[i]=(Math.random()*2-1)*envolvente;
+
+  }
+
+  const fuente=audioContext.createBufferSource();
+
+  fuente.buffer=buffer;
+
+  const filtro=audioContext.createBiquadFilter();
+
+  filtro.type="lowpass";
+  filtro.frequency.setValueAtTime(1800,ahora);
+
+  filtro.frequency.exponentialRampToValueAtTime(
+    120,ahora+duracion
+  );
+
+  const volumen=audioContext.createGain();
+
+  volumen.gain.setValueAtTime(.0001,ahora);
+
+  volumen.gain.exponentialRampToValueAtTime(
+    .55,ahora+.025
+  );
+
+  volumen.gain.exponentialRampToValueAtTime(
+    .0001,ahora+duracion
+  );
+
+  fuente.connect(filtro);
+  filtro.connect(volumen);
+  volumen.connect(audioContext.destination);
+
+  fuente.start(ahora);
+  fuente.stop(ahora+duracion);
+
+  /* Chasquidos brillantes */
+
+  for(let i=0;i<8;i++){
+
+    const oscilador=audioContext.createOscillator();
+    const ganancia=audioContext.createGain();
+
+    const inicio=ahora+.12+Math.random()*.45;
+
+    oscilador.type="sine";
+
+    oscilador.frequency.setValueAtTime(
+      1200+Math.random()*2200,inicio
+    );
+
+    ganancia.gain.setValueAtTime(.0001,inicio);
+
+    ganancia.gain.exponentialRampToValueAtTime(
+      .045,inicio+.008
+    );
+
+    ganancia.gain.exponentialRampToValueAtTime(
+      .0001,inicio+.15
+    );
+
+    oscilador.connect(ganancia);
+    ganancia.connect(audioContext.destination);
+
+    oscilador.start(inicio);
+    oscilador.stop(inicio+.17);
+
+  }
+
+}
+
+
+/* =================================
+   CREAR EXPLOSIÓN VISUAL
+================================= */
+
+function crearExplosionFinal(){
+
+  const x=Math.random()*window.innerWidth;
+
+  const y=Math.random()*window.innerHeight*.65+
+    window.innerHeight*.08;
+
+  const colores=[
+    "#ff4040","#ffd700","#00e5ff","#ff4fd8",
+    "#ffffff","#7c4dff","#00ff99","#ff8c42"
+  ];
+
+  const color=colores[Math.floor(Math.random()*colores.length)];
+
+  const cantidad=75+Math.floor(Math.random()*55);
+
+  for(let i=0;i<cantidad;i++){
+
+    const particula=document.createElement("div");
+
+    particula.className="particula-final";
+
+    particula.style.left=x+"px";
+    particula.style.top=y+"px";
+
+    particula.style.background=color;
+    particula.style.color=color;
+
+    const angulo=Math.random()*Math.PI*2;
+
+    const distancia=60+Math.random()*190;
+
+    const dx=Math.cos(angulo)*distancia;
+    const dy=Math.sin(angulo)*distancia;
+
+    particula.style.setProperty("--dx",dx+"px");
+    particula.style.setProperty("--dy",dy+"px");
+
+    particula.style.setProperty(
+      "--duracion",(1.1+Math.random()*1.2)+"s"
+    );
+
+    fuegosFinales.appendChild(particula);
+
+    setTimeout(()=>particula.remove(),2500);
+
+  }
+
+  const destello=document.createElement("div");
+
+  destello.className="destello-final";
+
+  destello.style.left=x+"px";
+  destello.style.top=y+"px";
+
+  fuegosFinales.appendChild(destello);
+
+  setTimeout(()=>destello.remove(),1600);
+
+}
+
+
+/* =================================
+   LANZAMIENTO DE PETARDOS
+================================= */
+
+function lanzarPetardo(contenedor){
+
+  const x=Math.random()*window.innerWidth*.85+
+    window.innerWidth*.075;
+
+  const destinoY=window.innerHeight*
+    (.12+Math.random()*.43);
+
+  const inicioY=window.innerHeight+20;
+
+  const cohete=document.createElement("div");
+
+  cohete.className="cohete";
+
+  cohete.style.left=x+"px";
+  cohete.style.top=inicioY+"px";
+
+  contenedor.appendChild(cohete);
+
+  sonidoChiflido();
+
+  const duracion=650+Math.random()*450;
+
+  const inicio=performance.now();
+
+  function animar(ahora){
+
+    const progreso=Math.min((ahora-inicio)/duracion,1);
+
+    const suavizado=1-Math.pow(1-progreso,3);
+
+    const posicion=inicioY+
+      (destinoY-inicioY)*suavizado;
+
+    cohete.style.top=posicion+"px";
+
+    if(Math.random()>.45){
+
+      const chispa=document.createElement("div");
+
+      chispa.className="destello-cohete";
+
+      chispa.style.left=(x+Math.random()*8-4)+"px";
+      chispa.style.top=posicion+10+"px";
+
+      contenedor.appendChild(chispa);
+
+      setTimeout(()=>chispa.remove(),180);
+
+    }
+
+    if(progreso<1){
+
+      requestAnimationFrame(animar);
+
+    }else{
+
+      cohete.remove();
+
+      crearExplosionEn(x,destinoY,contenedor);
+
+      sonidoExplosion();
+
+    }
+
+  }
+
+  requestAnimationFrame(animar);
+
+}
+
+
+/* =================================
+   EXPLOSIÓN EN UNA POSICIÓN
+================================= */
+
+function crearExplosionEn(x,y,contenedor){
+
+  const colores=[
+    "#ff4040","#ffd700","#00e5ff","#ff4fd8",
+    "#ffffff","#7c4dff","#00ff99","#ff8c42",
+    "#ffb6c1"
+  ];
+
+  const color=colores[Math.floor(Math.random()*colores.length)];
+
+  const cantidad=90+Math.floor(Math.random()*55);
+
+  for(let i=0;i<cantidad;i++){
+
+    const particula=document.createElement("div");
+
+    particula.className="particula-final";
+
+    particula.style.left=x+"px";
+    particula.style.top=y+"px";
+
+    particula.style.background=color;
+    particula.style.color=color;
+
+    const angulo=Math.random()*Math.PI*2;
+
+    const distancia=65+Math.random()*200;
+
+    particula.style.setProperty(
+      "--dx",Math.cos(angulo)*distancia+"px"
+    );
+
+    particula.style.setProperty(
+      "--dy",Math.sin(angulo)*distancia+"px"
+    );
+
+    particula.style.setProperty(
+      "--duracion",(1.2+Math.random()*1.1)+"s"
+    );
+
+    contenedor.appendChild(particula);
+
+    setTimeout(()=>particula.remove(),2500);
+
+  }
+
+}
+
+
+/* =================================
+   ESPECTÁCULO DE FUEGOS DEL CONTADOR
+================================= */
+
+function iniciarFuegosFondo(){
+
+  if(fuegosFondoActivos)return;
+
+  fuegosFondoActivos=true;
+
+  fuegosFondo.classList.add("visible");
+
+  /* Primeros lanzamientos */
+
+  lanzarPetardo(fuegosFondo);
+
+  setTimeout(()=>lanzarPetardo(fuegosFondo),500);
+  setTimeout(()=>lanzarPetardo(fuegosFondo),1000);
+
+  /* Espectáculo continuo */
+
+  window.intervaloFuegosFondo=setInterval(()=>{
+
+    if(!fuegosFondoActivos)return;
+
+    lanzarPetardo(fuegosFondo);
+
+    if(Math.random()>.45){
+
+      setTimeout(()=>{
+        if(fuegosFondoActivos){
+          lanzarPetardo(fuegosFondo);
+        }
+      },250);
+
+    }
+
+  },850);
+
+}
+
+
+/* =================================
+   FUEGOS FINALES DE LA CARTA
+================================= */
+
+function iniciarFuegosFinales(){
+
+  if(fuegosActivos)return;
+
+  fuegosActivos=true;
+
+  iniciarAudioFuegos();
+
+  fuegosFinales.classList.add("visible");
+
+  crearExplosionFinal();
+  sonidoExplosion();
+
+  window.intervaloFuegosFinales=setInterval(()=>{
+
+    lanzarPetardo(fuegosFinales);
+
+    if(Math.random()>.3){
+
+      setTimeout(()=>{
+        if(fuegosActivos){
+          crearExplosionFinal();
+          sonidoExplosion();
+        }
+      },300);
+
+    }
+
+  },900);
+
+}
+
+
+/* =================================
+   FUEGOS DE LA SECUENCIA INICIAL
+================================= */
+
+function lanzarFuegoEspecial(){
+
+  const x=Math.random()*window.innerWidth;
+
+  const y=Math.random()*(window.innerHeight*.55);
+
+  const colores=[
+    "#ff6b6b","#feca57","#48dbfb","#ff9ff3",
+    "#54a0ff","#5f27cd","#00d2d3","#ffffff"
+  ];
+
+  const color=colores[Math.floor(Math.random()*colores.length)];
+
+  for(let i=0;i<32;i++){
+
+    const particula=document.createElement("div");
+
+    particula.style.position="fixed";
+    particula.style.width="5px";
+    particula.style.height="5px";
+    particula.style.borderRadius="50%";
+
+    particula.style.left=x+"px";
+    particula.style.top=y+"px";
+
+    particula.style.background=color;
+    particula.style.pointerEvents="none";
+    particula.style.zIndex="105";
+
+    secuencia.appendChild(particula);
+
+    const angulo=Math.random()*Math.PI*2;
+
+    const velocidad=Math.random()*5+2;
+
+    const vx=Math.cos(angulo)*velocidad;
+    const vy=Math.sin(angulo)*velocidad;
+
+    let posX=x;
+    let posY=y;
+    let opacidad=1;
+
+    function animar(){
+
+      posX+=vx;
+      posY+=vy+.12;
+
+      opacidad-=.018;
+
+      particula.style.left=posX+"px";
+      particula.style.top=posY+"px";
+      particula.style.opacity=opacidad;
+
+      if(opacidad>0){
+        requestAnimationFrame(animar);
+      }else{
+        particula.remove();
+      }
+
+    }
+
+    requestAnimationFrame(animar);
+
+  }
+
+}
+
+
+/* =================================
+   DÍA / NOCHE
+================================= */
+
+function cambiarModo(){
+
+  modoManual=true;
+
+  if(modoActual==="noche"){
+    ponerDia();
+  }else{
+    ponerNoche();
+  }
+
+}
+
+function ponerDia(){
+
+  modoActual="dia";
+
+  body.classList.remove("noche");
+  body.classList.add("dia");
+
+  document.querySelectorAll(".estrella").forEach(e=>e.remove());
+
+  iconoModo.textContent="☀️";
+  textoModo.textContent="Día";
+
+}
+
+function ponerNoche(){
+
+  modoActual="noche";
+
+  body.classList.remove("dia");
+  body.classList.add("noche");
+
+  crearEstrellas();
+
+  iconoModo.textContent="🌙";
+  textoModo.textContent="Noche";
+
+}
+
+function actualizarDiaNoche(){
+
+  if(modoManual)return;
+
+  const hora=new Date().getHours();
+
+  if(hora>=19 || hora<7){
+    ponerNoche();
+  }else{
+    ponerDia();
+  }
+
+}
+
+
+/* =================================
+   ESTRELLAS
+================================= */
+
+function crearEstrellas(){
+
+  if(document.querySelectorAll(".estrella").length>40)return;
+
+  for(let i=0;i<50;i++){
+
+    const estrella=document.createElement("div");
+
+    estrella.className="estrella";
+
+    const size=Math.random()*2+1;
+
+    estrella.style.width=size+"px";
+    estrella.style.height=size+"px";
+
+    estrella.style.left=Math.random()*100+"vw";
+    estrella.style.top=Math.random()*100+"vh";
+
+    estrella.style.animationDuration=
+      (Math.random()*2+1)+"s";
+
+    body.appendChild(estrella);
+
+  }
+
+}
+
+
+/* =================================
+   ESTRELLAS FUGACES
+================================= */
+
+function lanzarEstrellaFugaz(){
+
+  if(modoActual!=="noche")return;
+
+  if(secuencia.classList.contains("activa"))return;
+
+  if(cuentaFinalizada)return;
+
+  if(Math.random()>.65)return;
+
+  const fugaz=document.createElement("div");
+
+  fugaz.className="estrella-fugaz";
+
+  fugaz.style.top=(Math.random()*65+5)+"vh";
+  fugaz.style.left=(Math.random()*80+15)+"vw";
+
+  body.appendChild(fugaz);
+
+  setTimeout(()=>fugaz.remove(),900);
+
+}
+
+setInterval(lanzarEstrellaFugaz,7000);
+
+
+/* =================================
+   FUEGOS DE LA NOCHE DEL 23
+================================= */
+
+function esNocheDel23(){
+
+  const ahora=new Date();
+
+  return(
+    ahora.getMonth()===11 &&
+    ahora.getDate()===23 &&
+    modoActual==="noche" &&
+    !cuentaFinalizada
+  );
+
+}
+
+function lanzarFuego(){
+
+  if(!esNocheDel23())return;
+
+  const x=Math.random()*window.innerWidth;
+  const y=Math.random()*(window.innerHeight*.6);
+
+  const colores=[
+    "#ff6b6b","#feca57","#48dbfb","#ff9ff3",
+    "#54a0ff","#5f27cd","#00d2d3","#ffffff"
+  ];
+
+  const color=colores[Math.floor(Math.random()*colores.length)];
+
+  for(let i=0;i<30;i++){
+
+    const particula=document.createElement("div");
+
+    particula.style.position="fixed";
+    particula.style.width="5px";
+    particula.style.height="5px";
+    particula.style.borderRadius="50%";
+
+    particula.style.left=x+"px";
+    particula.style.top=y+"px";
+
+    particula.style.background=color;
+    particula.style.pointerEvents="none";
+    particula.style.zIndex="4";
+
+    body.appendChild(particula);
+
+    const angulo=Math.random()*Math.PI*2;
+    const velocidad=Math.random()*4+2;
+
+    const vx=Math.cos(angulo)*velocidad;
+    const vy=Math.sin(angulo)*velocidad;
+
+    let posX=x;
+    let posY=y;
+    let opacidad=1;
+
+    function animar(){
+
+      posX+=vx;
+      posY+=vy+.1;
+
+      opacidad-=.02;
+
+      particula.style.left=posX+"px";
+      particula.style.top=posY+"px";
+      particula.style.opacity=opacidad;
+
+      if(opacidad>0){
+        requestAnimationFrame(animar);
+      }else{
+        particula.remove();
+      }
+
+    }
+
+    requestAnimationFrame(animar);
+
+  }
+
+}
+
+setInterval(()=>{
+
+  if(esNocheDel23() && Math.random()>.3){
+    lanzarFuego();
+  }
+
+},1000);
+
+
+/* =================================
+   CONTADOR REAL
+================================= */
+
+function actualizarContador(){
+
+  if(simulacionActiva || secuenciaYaIniciada || cuentaFinalizada)return;
+
+  const ahora=Date.now();
+
+  const distancia=navidad-ahora;
+
+  if(distancia<=0){
+
+    finalizarCuentaRegresiva();
+
+    return;
+
+  }
+
+  document.getElementById("dias").textContent=
+    String(Math.floor(distancia/(1000*60*60*24))).padStart(3,"0");
+
+  document.getElementById("horas").textContent=
+    String(Math.floor(
+      (distancia%(1000*60*60*24))/(1000*60*60)
+    )).padStart(2,"0");
+
+  document.getElementById("minutos").textContent=
+    String(Math.floor(
+      (distancia%(1000*60*60))/(1000*60)
+    )).padStart(2,"0");
+
+  document.getElementById("segundos").textContent=
+    String(Math.floor(
+      (distancia%(1000*60))/1000
+    )).padStart(2,"0");
+
+}
+
+
+/* =================================
+   ACTIVAR AUDIO CON INTERACCIÓN
+================================= */
+
+document.addEventListener("click",function(){
+
+  if(!audioContext){
+    iniciarAudioFuegos();
+  }else if(audioContext.state==="suspended"){
+    audioContext.resume();
+  }
+
+},{once:true});
+
+
+/* =================================
+   INICIO
+================================= */
+
+actualizarDiaNoche();
+actualizarContador();
+
+setInterval(actualizarContador,1000);
+setInterval(actualizarDiaNoche,60000);
+
+</script>
+
+</body>
+</html>
